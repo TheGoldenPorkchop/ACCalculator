@@ -33,7 +33,7 @@ Partial Class ACCalculator
         Me.RadioButtonRect = New System.Windows.Forms.RadioButton()
         Me.RadioButtonPolar = New System.Windows.Forms.RadioButton()
         Me.GroupBox1 = New System.Windows.Forms.GroupBox()
-        Me.ListBox1 = New System.Windows.Forms.ListBox()
+        Me.ResultsListBox = New System.Windows.Forms.ListBox()
         Me.CalculateButton = New System.Windows.Forms.Button()
         Me.ClearButton = New System.Windows.Forms.Button()
         Me.CloseButton = New System.Windows.Forms.Button()
@@ -43,72 +43,81 @@ Partial Class ACCalculator
         '
         'SourceVoltageTrackBar
         '
-        Me.SourceVoltageTrackBar.Location = New System.Drawing.Point(12, 289)
+        Me.SourceVoltageTrackBar.Location = New System.Drawing.Point(9, 235)
+        Me.SourceVoltageTrackBar.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.SourceVoltageTrackBar.Name = "SourceVoltageTrackBar"
-        Me.SourceVoltageTrackBar.Size = New System.Drawing.Size(121, 56)
+        Me.SourceVoltageTrackBar.Size = New System.Drawing.Size(91, 45)
         Me.SourceVoltageTrackBar.TabIndex = 0
         Me.SourceVoltageTrackBar.TickFrequency = 10
         '
         'FrequencyTextBox
         '
-        Me.FrequencyTextBox.Location = New System.Drawing.Point(12, 351)
+        Me.FrequencyTextBox.Location = New System.Drawing.Point(9, 285)
+        Me.FrequencyTextBox.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.FrequencyTextBox.Name = "FrequencyTextBox"
-        Me.FrequencyTextBox.Size = New System.Drawing.Size(121, 22)
+        Me.FrequencyTextBox.Size = New System.Drawing.Size(92, 20)
         Me.FrequencyTextBox.TabIndex = 1
         '
         'Rgen
         '
         Me.Rgen.FormattingEnabled = True
-        Me.Rgen.Location = New System.Drawing.Point(12, 379)
+        Me.Rgen.Location = New System.Drawing.Point(9, 308)
+        Me.Rgen.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.Rgen.Name = "Rgen"
-        Me.Rgen.Size = New System.Drawing.Size(121, 24)
+        Me.Rgen.Size = New System.Drawing.Size(92, 21)
         Me.Rgen.TabIndex = 2
         '
         'R1ComboBox
         '
         Me.R1ComboBox.FormattingEnabled = True
-        Me.R1ComboBox.Location = New System.Drawing.Point(12, 118)
+        Me.R1ComboBox.Location = New System.Drawing.Point(9, 96)
+        Me.R1ComboBox.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.R1ComboBox.Name = "R1ComboBox"
-        Me.R1ComboBox.Size = New System.Drawing.Size(121, 24)
+        Me.R1ComboBox.Size = New System.Drawing.Size(92, 21)
         Me.R1ComboBox.TabIndex = 3
         '
         'C1ComboBox
         '
         Me.C1ComboBox.FormattingEnabled = True
-        Me.C1ComboBox.Location = New System.Drawing.Point(200, 118)
+        Me.C1ComboBox.Location = New System.Drawing.Point(150, 96)
+        Me.C1ComboBox.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.C1ComboBox.Name = "C1ComboBox"
-        Me.C1ComboBox.Size = New System.Drawing.Size(121, 24)
+        Me.C1ComboBox.Size = New System.Drawing.Size(92, 21)
         Me.C1ComboBox.TabIndex = 4
         '
         'C2ComboBox
         '
         Me.C2ComboBox.FormattingEnabled = True
-        Me.C2ComboBox.Location = New System.Drawing.Point(365, 188)
+        Me.C2ComboBox.Location = New System.Drawing.Point(274, 153)
+        Me.C2ComboBox.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.C2ComboBox.Name = "C2ComboBox"
-        Me.C2ComboBox.Size = New System.Drawing.Size(121, 24)
+        Me.C2ComboBox.Size = New System.Drawing.Size(92, 21)
         Me.C2ComboBox.TabIndex = 5
         '
         'L1ComboBox
         '
         Me.L1ComboBox.FormattingEnabled = True
-        Me.L1ComboBox.Location = New System.Drawing.Point(504, 188)
+        Me.L1ComboBox.Location = New System.Drawing.Point(378, 153)
+        Me.L1ComboBox.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.L1ComboBox.Name = "L1ComboBox"
-        Me.L1ComboBox.Size = New System.Drawing.Size(121, 24)
+        Me.L1ComboBox.Size = New System.Drawing.Size(92, 21)
         Me.L1ComboBox.TabIndex = 6
         '
         'RWinding
         '
-        Me.RWinding.Location = New System.Drawing.Point(504, 218)
+        Me.RWinding.Location = New System.Drawing.Point(378, 177)
+        Me.RWinding.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.RWinding.Name = "RWinding"
-        Me.RWinding.Size = New System.Drawing.Size(121, 22)
+        Me.RWinding.Size = New System.Drawing.Size(92, 20)
         Me.RWinding.TabIndex = 7
         '
         'RadioButtonRect
         '
         Me.RadioButtonRect.AutoSize = True
-        Me.RadioButtonRect.Location = New System.Drawing.Point(6, 21)
+        Me.RadioButtonRect.Location = New System.Drawing.Point(4, 17)
+        Me.RadioButtonRect.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.RadioButtonRect.Name = "RadioButtonRect"
-        Me.RadioButtonRect.Size = New System.Drawing.Size(101, 20)
+        Me.RadioButtonRect.Size = New System.Drawing.Size(83, 17)
         Me.RadioButtonRect.TabIndex = 8
         Me.RadioButtonRect.TabStop = True
         Me.RadioButtonRect.Text = "Rectangular"
@@ -117,9 +126,10 @@ Partial Class ACCalculator
         'RadioButtonPolar
         '
         Me.RadioButtonPolar.AutoSize = True
-        Me.RadioButtonPolar.Location = New System.Drawing.Point(6, 48)
+        Me.RadioButtonPolar.Location = New System.Drawing.Point(4, 39)
+        Me.RadioButtonPolar.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.RadioButtonPolar.Name = "RadioButtonPolar"
-        Me.RadioButtonPolar.Size = New System.Drawing.Size(60, 20)
+        Me.RadioButtonPolar.Size = New System.Drawing.Size(49, 17)
         Me.RadioButtonPolar.TabIndex = 9
         Me.RadioButtonPolar.TabStop = True
         Me.RadioButtonPolar.Text = "Polar"
@@ -129,58 +139,63 @@ Partial Class ACCalculator
         '
         Me.GroupBox1.Controls.Add(Me.RadioButtonRect)
         Me.GroupBox1.Controls.Add(Me.RadioButtonPolar)
-        Me.GroupBox1.Location = New System.Drawing.Point(365, 289)
+        Me.GroupBox1.Location = New System.Drawing.Point(274, 235)
+        Me.GroupBox1.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.GroupBox1.Name = "GroupBox1"
-        Me.GroupBox1.Size = New System.Drawing.Size(121, 84)
+        Me.GroupBox1.Padding = New System.Windows.Forms.Padding(2, 2, 2, 2)
+        Me.GroupBox1.Size = New System.Drawing.Size(91, 68)
         Me.GroupBox1.TabIndex = 10
         Me.GroupBox1.TabStop = False
         Me.GroupBox1.Text = "GroupBox1"
         '
-        'ListBox1
+        'ResultsListBox
         '
-        Me.ListBox1.FormattingEnabled = True
-        Me.ListBox1.ItemHeight = 16
-        Me.ListBox1.Location = New System.Drawing.Point(505, 289)
-        Me.ListBox1.Name = "ListBox1"
-        Me.ListBox1.Size = New System.Drawing.Size(120, 84)
-        Me.ListBox1.TabIndex = 11
+        Me.ResultsListBox.FormattingEnabled = True
+        Me.ResultsListBox.Location = New System.Drawing.Point(379, 235)
+        Me.ResultsListBox.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
+        Me.ResultsListBox.Name = "ResultsListBox"
+        Me.ResultsListBox.Size = New System.Drawing.Size(91, 69)
+        Me.ResultsListBox.TabIndex = 11
         '
         'CalculateButton
         '
-        Me.CalculateButton.Location = New System.Drawing.Point(386, 420)
+        Me.CalculateButton.Location = New System.Drawing.Point(283, 331)
+        Me.CalculateButton.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.CalculateButton.Name = "CalculateButton"
-        Me.CalculateButton.Size = New System.Drawing.Size(75, 23)
+        Me.CalculateButton.Size = New System.Drawing.Size(91, 19)
         Me.CalculateButton.TabIndex = 12
         Me.CalculateButton.Text = "Calculate"
         Me.CalculateButton.UseVisualStyleBackColor = True
         '
         'ClearButton
         '
-        Me.ClearButton.Location = New System.Drawing.Point(467, 420)
+        Me.ClearButton.Location = New System.Drawing.Point(378, 331)
+        Me.ClearButton.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.ClearButton.Name = "ClearButton"
-        Me.ClearButton.Size = New System.Drawing.Size(75, 23)
+        Me.ClearButton.Size = New System.Drawing.Size(91, 19)
         Me.ClearButton.TabIndex = 13
         Me.ClearButton.Text = "Clear"
         Me.ClearButton.UseVisualStyleBackColor = True
         '
         'CloseButton
         '
-        Me.CloseButton.Location = New System.Drawing.Point(550, 420)
+        Me.CloseButton.Location = New System.Drawing.Point(473, 331)
+        Me.CloseButton.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.CloseButton.Name = "CloseButton"
-        Me.CloseButton.Size = New System.Drawing.Size(75, 23)
+        Me.CloseButton.Size = New System.Drawing.Size(91, 19)
         Me.CloseButton.TabIndex = 14
         Me.CloseButton.Text = "Close"
         Me.CloseButton.UseVisualStyleBackColor = True
         '
         'ACCalculator
         '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(8.0!, 16.0!)
+        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(850, 479)
+        Me.ClientSize = New System.Drawing.Size(638, 389)
         Me.Controls.Add(Me.CloseButton)
         Me.Controls.Add(Me.ClearButton)
         Me.Controls.Add(Me.CalculateButton)
-        Me.Controls.Add(Me.ListBox1)
+        Me.Controls.Add(Me.ResultsListBox)
         Me.Controls.Add(Me.GroupBox1)
         Me.Controls.Add(Me.RWinding)
         Me.Controls.Add(Me.L1ComboBox)
@@ -190,6 +205,7 @@ Partial Class ACCalculator
         Me.Controls.Add(Me.Rgen)
         Me.Controls.Add(Me.FrequencyTextBox)
         Me.Controls.Add(Me.SourceVoltageTrackBar)
+        Me.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
         Me.Name = "ACCalculator"
         Me.Text = "Form1"
         CType(Me.SourceVoltageTrackBar, System.ComponentModel.ISupportInitialize).EndInit()
@@ -211,7 +227,7 @@ Partial Class ACCalculator
     Friend WithEvents RadioButtonRect As RadioButton
     Friend WithEvents RadioButtonPolar As RadioButton
     Friend WithEvents GroupBox1 As GroupBox
-    Friend WithEvents ListBox1 As ListBox
+    Friend WithEvents ResultsListBox As ListBox
     Friend WithEvents CalculateButton As Button
     Friend WithEvents ClearButton As Button
     Friend WithEvents CloseButton As Button
