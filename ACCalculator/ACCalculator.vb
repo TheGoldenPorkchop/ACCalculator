@@ -1,34 +1,121 @@
 ﻿Public Class ACCalculator
 
+    Private Sub ACCalculator_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+        'Load Combo Boxes
+        RgenComboBox.Items.Add("50Ω")
+        RgenComboBox.Items.Add("400Ω")
+
+        R1ComboBox.Items.Add("1")
+        R1ComboBox.Items.Add("2.2")
+        R1ComboBox.Items.Add("4.7")
+        R1ComboBox.Items.Add("10")
+        R1ComboBox.Items.Add("22")
+        R1ComboBox.Items.Add("47")
+        R1ComboBox.Items.Add("100")
+
+        R1PrefixComboBox.Items.Add("Ω")
+        R1PrefixComboBox.Items.Add("KΩ")
+        R1PrefixComboBox.Items.Add("MΩ")
+
+
+        C1ComboBox.Items.Add("1")
+        C1ComboBox.Items.Add("2.2")
+        C1ComboBox.Items.Add("4.7")
+        C1ComboBox.Items.Add("10")
+        C1ComboBox.Items.Add("22")
+        C1ComboBox.Items.Add("47")
+        C1ComboBox.Items.Add("100")
+
+        C1PrefixComboBox.Items.Add("µF")
+        C1PrefixComboBox.Items.Add("pF")
+
+        C2ComboBox.Items.Add("1")
+        C2ComboBox.Items.Add("2.2")
+        C2ComboBox.Items.Add("4.7")
+        C2ComboBox.Items.Add("10")
+        C2ComboBox.Items.Add("22")
+        C2ComboBox.Items.Add("47")
+        C2ComboBox.Items.Add("100")
+
+        C2PrefixComboBox.Items.Add("µF")
+        C2PrefixComboBox.Items.Add("pF")
+
+        L1ComboBox.Items.Add("1")
+        L1ComboBox.Items.Add("2.2")
+        L1ComboBox.Items.Add("4.7")
+        L1ComboBox.Items.Add("10")
+        L1ComboBox.Items.Add("22")
+        L1ComboBox.Items.Add("47")
+        L1ComboBox.Items.Add("100")
+
+        L1PrefixComboBox.Items.Add("mF")
+        L1PrefixComboBox.Items.Add("µF")
+
+        'Default Combo Boxes
+        RgenComboBox.SelectedIndex = 0
+        R1ComboBox.SelectedIndex = 0
+        R1PrefixComboBox.SelectedIndex = 0
+        C1ComboBox.SelectedIndex = 0
+        C1PrefixComboBox.SelectedIndex = 0
+        C2ComboBox.SelectedIndex = 0
+        C2PrefixComboBox.SelectedIndex = 0
+        L1ComboBox.SelectedIndex = 0
+        L1PrefixComboBox.SelectedIndex = 0
+
+
+    End Sub
+
+    Private Function SeperateNumberFromSymbol(Value As String)
+        Dim Rgen As String()
+        Rgen = Split(Value, "Ω")
+        Dim Number As Double = Rgen(0)
+        Return Number
+    End Function
+
+    Private Function SeperateCPrefixFromSymbol(Value As String)
+        Dim C As String()
+        C = Split(Value, "F")
+        Dim prefix As String = C(0)
+        Return prefix
+    End Function
+
+    Private Function SeperateLPrefixFromSymbol(Value As String)
+        Dim L As String()
+        L = Split(Value, "L")
+        Dim prefix As String = L(0)
+        Return prefix
+    End Function
+
     Private Function EngineeringNotation(Value As String)
         Dim Answer As String()
         Answer = Split(Value, "E")
         Dim Mantissa As Double = Answer(0)
-        Dim ExponentValue As Double = Answer(1)
+        Dim exponentValue As Double = Answer(1)
         Dim Prefix As String = ""
 
-        Do Until ExponentValue Mod 3 = 0
+        Do Until exponentValue Mod 3 = 0
             Mantissa = Mantissa * 10
-            ExponentValue = ExponentValue - 1
+            exponentValue = exponentValue - 1
         Loop
 
-        If ExponentValue / 3 = -4 Then
+        If exponentValue / 3 = -4 Then
             Prefix = CStr(Mantissa) + "p"
-        ElseIf ExponentValue / 3 = -3 Then
+        ElseIf exponentValue / 3 = -3 Then
             Prefix = CStr(Mantissa) + "n"
-        ElseIf ExponentValue / 3 = -2 Then
-            Prefix = CStr(Mantissa) + "μ"
-        ElseIf ExponentValue / 3 = -1 Then
+        ElseIf exponentValue / 3 = -2 Then
+            Prefix = CStr(Mantissa) + "µ"
+        ElseIf exponentValue / 3 = -1 Then
             Prefix = CStr(Mantissa) + "m"
-        ElseIf ExponentValue / 3 = 0 Then
+        ElseIf exponentValue / 3 = 0 Then
             Prefix = CStr(Mantissa) + ""
-        ElseIf ExponentValue / 3 = 1 Then
+        ElseIf exponentValue / 3 = 1 Then
             Prefix = CStr(Mantissa) + "K"
-        ElseIf ExponentValue / 3 = 2 Then
+        ElseIf exponentValue / 3 = 2 Then
             Prefix = CStr(Mantissa) + "M"
-        ElseIf ExponentValue / 3 = 3 Then
+        ElseIf exponentValue / 3 = 3 Then
             Prefix = CStr(Mantissa) + "G"
-        ElseIf ExponentValue / 3 = 4 Then
+        ElseIf exponentValue / 3 = 4 Then
             Prefix = CStr(Mantissa) + "T"
         Else
             Prefix = CStr(Mantissa) + "?"
@@ -37,28 +124,187 @@
         Return Prefix
     End Function
 
+    Private Function ReadPrefix(Prefix As String)
+        Dim exponentValue As Integer
+        If Prefix = "p" Then
+            exponentValue = -12
+        ElseIf Prefix = "n" Then
+            exponentValue = -9
+        ElseIf Prefix = "µ" Then
+            exponentValue = -6
+        ElseIf Prefix = "m" Then
+            exponentValue = -3
+        ElseIf Prefix = "" Then
+            exponentValue = 0
+        ElseIf Prefix = "K" Then
+            exponentValue = 3
+        ElseIf Prefix = "M" Then
+            exponentValue = 6
+        ElseIf Prefix = "G" Then
+            exponentValue = 9
+        ElseIf Prefix = "T" Then
+            exponentValue = 12
+        Else
+            exponentValue = 1
+        End If
 
+        Return exponentValue
+    End Function
+
+    Private Function UserInputIsValid()
+        Dim valid As Boolean = True
+        Dim message As String = ""
+
+        If FrequencyTextBox.Text = "" Then
+            valid = False
+            message &= "The Frequency is required" & vbNewLine
+            FrequencyTextBox.Focus()
+        Else
+            If IsNumeric(FrequencyTextBox.Text) = False Then
+                valid = False
+                message &= "The Frequency Input is not a number" & vbNewLine
+                FrequencyTextBox.Focus()
+            Else
+                If CInt(FrequencyTextBox.Text) < 0 Then
+                    valid = False
+                    message &= "The Frequency must be greater than 0" & vbNewLine
+                    FrequencyTextBox.Focus()
+                End If
+                If CInt(FrequencyTextBox.Text) > 1000000 Then
+                    valid = False
+                    message &= "The Frequency cannot be greater than 1000000" & vbNewLine
+                    FrequencyTextBox.Focus()
+                End If
+            End If
+        End If
+
+        If RWindingTextBox.Text = "" Then
+            valid = False
+            message &= "The RWinding is required" & vbNewLine
+            RWindingTextBox.Focus()
+        Else
+            If IsNumeric(RWindingTextBox.Text) = False Then
+                valid = False
+                message &= "The RWinding Input is not a number" & vbNewLine
+                RWindingTextBox.Focus()
+            Else
+                If CInt(RWindingTextBox.Text) < 0 Then
+                    valid = False
+                    message &= "The RWinding must be greater than 0" & vbNewLine
+                    RWindingTextBox.Focus()
+                End If
+                If CInt(RWindingTextBox.Text) > 1000 Then
+                    valid = False
+                    message &= "The RWinding cannot be greater than 1000" & vbNewLine
+                    RWindingTextBox.Focus()
+                End If
+            End If
+        End If
+
+        If valid = False Then
+            MsgBox(message)
+        End If
+
+        Return valid
+    End Function
+
+    Private Function CalculateCurrent(Voltage As Double, Resistance As Double)
+        Dim Current As Double
+        Current = Voltage / Resistance
+        Return Current
+    End Function
+
+    Private Function CalculateXCPolar(C As Double, Prefix As String, F As Double)
+        Dim exponentValue As Integer
+        Dim capacitance As Double
+        Dim XC As Decimal
+
+        exponentValue = CInt(ReadPrefix(Prefix))
+        capacitance = C * (10 ^ exponentValue)
+
+        XC = (2 * System.Math.PI) * F * capacitance
+        XC = 1 / XC
+        Return XC
+    End Function
+
+    Private Function CalculateXLPolar(L As Double, Prefix As String, F As Double)
+        Dim exponentValue As Integer
+        Dim inductance As Double
+        Dim XL As Decimal
+
+        exponentValue = CInt(ReadPrefix(Prefix))
+        inductance = L * (10 ^ exponentValue)
+
+        XL = (2 * System.Math.PI) * F * inductance
+        Return XL
+    End Function
 
 
     'Event Handlers--------------------------------------------------------------------------------------------------
-    Private Sub SourceVoltageTrackBar_Scroll(sender As Object, e As EventArgs) Handles SourceVoltageTrackBar.Scroll
-
-    End Sub
 
     Private Sub CloseButton_Click(sender As Object, e As EventArgs) Handles CloseButton.Click
         Me.Close()
 
     End Sub
 
+
+
     Private Sub CalculateButton_Click(sender As Object, e As EventArgs) Handles CalculateButton.Click
-        ResultsListBox.Items.Add("Grian")
-        ResultsListBox.Items.Add("Gem")
-        ResultsListBox.Items.Add("Jimmy")
-        ResultsListBox.Items.Add(SourceVoltageTrackBar.Value)
-        ResultsListBox.Items.Add("Joel")
+        If UserInputIsValid() Then
+            'ResultsListBox.Items.Add("Total Impedance")
+
+            Dim GeneratorCurrent As Decimal
+            GeneratorCurrent = CalculateCurrent(CDbl(SourceVoltageTrackBar.Value), CDbl(SeperateNumberFromSymbol((RgenComboBox.Text))))
+            ResultsListBox.Items.Add("Source Current" + EngineeringNotation(CDec(GeneratorCurrent).ToString("0.0000E+00")) + "A")
+
+            'ResultsListBox.Items.Add("R1: " + R1ComboBox.Text + R1PrefixComboBox.Text)
+            'ResultsListBox.Items.Add("C1: " + C1ComboBox.Text + C1PrefixComboBox.Text)
+            'ResultsListBox.Items.Add("C2: " + C2ComboBox.Text + C2PrefixComboBox.Text)
+            'ResultsListBox.Items.Add("L1: " + L1ComboBox.Text + L1PrefixComboBox.Text)
+
+            Dim XC1 As Decimal
+            XC1 = CalculateXCPolar(CDbl(C1ComboBox.Text), SeperateCPrefixFromSymbol(C1PrefixComboBox.Text), CDbl(FrequencyTextBox.Text))
+            ResultsListBox.Items.Add("XC1: " + EngineeringNotation(CDec(XC1).ToString("0.0000E+00")) + "Ω ∠-90°")
+
+
+            Dim XC2 As Decimal
+            XC2 = CalculateXCPolar(CDbl(C2ComboBox.Text), SeperateCPrefixFromSymbol(C2PrefixComboBox.Text), CDbl(FrequencyTextBox.Text))
+            ResultsListBox.Items.Add("XC2: " + EngineeringNotation(CDec(XC2).ToString("0.0000E+00")) + "Ω ∠-90°")
+
+            Dim XL1 As Decimal
+            XL1 = CalculateXLPolar(CDbl(L1ComboBox.Text), SeperateCPrefixFromSymbol(L1PrefixComboBox.Text), CDbl(FrequencyTextBox.Text))
+            ResultsListBox.Items.Add("XL1: " + EngineeringNotation(CDec(XL1).ToString("0.0000E+00")) + "Ω ∠+90°")
+
+            '    ResultsListBox.Items.Add("Impedance of L1")
+            '    ResultsListBox.Items.Add("Impedance of the parallel combo of C2 and L1 (ZEQ)")
+            '    ResultsListBox.Items.Add("Voltage across VRgen")
+            '    ResultsListBox.Items.Add("VR1")
+            '    ResultsListBox.Items.Add("VC1")
+            '    ResultsListBox.Items.Add("VC2")
+            '    ResultsListBox.Items.Add("VL1")
+            '    ResultsListBox.Items.Add("IRgen")
+            '    ResultsListBox.Items.Add("IR1")
+            '    ResultsListBox.Items.Add("IC1")
+            '    ResultsListBox.Items.Add("IC2")
+            '    ResultsListBox.Items.Add("IL1")
+            '    ResultsListBox.Items.Add("Real Power (P) Watts")
+            '    ResultsListBox.Items.Add("Reactive power (Q) VARS")
+            '    ResultsListBox.Items.Add("Apparent Power (S) VA")
+            '
+            'ResultsListBox.Items.Add(R1ComboBox.Text)
+
+            'ResultsListBox.Items.Add("Joel")
+        End If
+
     End Sub
 
     Private Sub ClearButton_Click(sender As Object, e As EventArgs) Handles ClearButton.Click
         ResultsListBox.Items.Clear()
+    End Sub
+
+    Private Sub FrequencyTextBox_KeyPress(sender As Object, e As KeyPressEventArgs) Handles FrequencyTextBox.KeyPress
+        If Not Char.IsDigit(e.KeyChar) AndAlso Not Char.IsControl(e.KeyChar) Then
+            e.Handled = True
+        End If
     End Sub
 End Class
