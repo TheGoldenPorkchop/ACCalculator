@@ -1,4 +1,12 @@
-﻿Public Class ACCalculator
+﻿'Angel Nava
+'Spring 2025
+'RCET2265
+'SayMyName
+'https://github.com/TheGoldenPorkchop/SayMyName
+Option Strict On
+Option Explicit On
+
+Public Class ACCalculator
 
     Private Sub ACCalculator_Load(sender As Object, e As EventArgs) Handles Me.Load
 
@@ -66,32 +74,46 @@
 
     End Sub
 
-    Private Function SeperateNumberFromSymbol(Value As String)
+    Private Function SeperateNumberFromSymbol(Value As String) As Decimal
         Dim Rgen As String()
         Rgen = Split(Value, "Ω")
-        Dim Number As Double = Rgen(0)
+        Dim Number As Decimal = CDec(Rgen(0))
         Return Number
     End Function
 
-    Private Function SeperateCPrefixFromSymbol(Value As String)
+    Private Function SeperateCPrefixFromSymbol(Value As String) As String
         Dim C As String()
         C = Split(Value, "F")
         Dim prefix As String = C(0)
         Return prefix
     End Function
 
-    Private Function SeperateLPrefixFromSymbol(Value As String)
+    Private Function SeperateLPrefixFromSymbol(Value As String) As String
         Dim L As String()
         L = Split(Value, "L")
         Dim prefix As String = L(0)
         Return prefix
     End Function
 
-    Private Function EngineeringNotation(Value As String)
+    Private Function SeperateMagnitudePrefixFromAngle(Value As String) As String
+        Dim L As String()
+        L = Split(Value, "Ω∠")
+        Dim magnitude As String = L(0)
+        Return magnitude
+    End Function
+
+    Private Function SeperateThetaPrefixFromAngle(Value As String) As String
+        Dim L As String()
+        L = Split(Value, "Ω∠")
+        Dim theta As String = L(1)
+        Return theta
+    End Function
+
+    Private Function EngineeringNotation(Value As String) As String
         Dim Answer As String()
         Answer = Split(Value, "E")
-        Dim Mantissa As Double = Answer(0)
-        Dim exponentValue As Double = Answer(1)
+        Dim Mantissa As Decimal = CDec(Answer(0))
+        Dim exponentValue As Decimal = CDec(Answer(1))
         Dim Prefix As String = ""
 
         Do Until exponentValue Mod 3 = 0
@@ -124,7 +146,7 @@
         Return Prefix
     End Function
 
-    Private Function ReadPrefix(Prefix As String)
+    Private Function ReadPrefix(Prefix As String) As Integer
         Dim exponentValue As Integer
         If Prefix = "p" Then
             exponentValue = -12
@@ -151,7 +173,7 @@
         Return exponentValue
     End Function
 
-    Private Function UserInputIsValid()
+    Private Function UserInputIsValid() As Boolean
         Dim valid As Boolean = True
         Dim message As String = ""
 
@@ -208,35 +230,60 @@
         Return valid
     End Function
 
-    Private Function CalculateCurrent(Voltage As Double, Resistance As Double)
-        Dim Current As Double
+    Private Function CalculateCurrent(Voltage As Decimal, Resistance As Decimal) As Decimal
+        Dim Current As Decimal
         Current = Voltage / Resistance
         Return Current
     End Function
 
-    Private Function CalculateXCPolar(C As Double, Prefix As String, F As Double)
+    Private Function CalculateXCPolar(C As Decimal, Prefix As String, F As Decimal) As String
         Dim exponentValue As Integer
-        Dim capacitance As Double
+        Dim capacitance As Decimal
         Dim XC As Decimal
+        Dim output As String
 
         exponentValue = CInt(ReadPrefix(Prefix))
-        capacitance = C * (10 ^ exponentValue)
+        capacitance = CDec(C * (10 ^ exponentValue))
 
-        XC = (2 * System.Math.PI) * F * capacitance
+        XC = CDec((2 * System.Math.PI) * F * capacitance)
         XC = 1 / XC
-        Return XC
+
+        output = CStr(XC) + "Ω∠" + "-90"
+        Return output
     End Function
 
-    Private Function CalculateXLPolar(L As Double, Prefix As String, F As Double)
+    Private Function CalculateXLPolar(L As Decimal, Prefix As String, F As Decimal) As String
         Dim exponentValue As Integer
-        Dim inductance As Double
+        Dim inductance As Decimal
         Dim XL As Decimal
+        Dim output As String
 
         exponentValue = CInt(ReadPrefix(Prefix))
-        inductance = L * (10 ^ exponentValue)
+        inductance = CDec(L * (10 ^ exponentValue))
 
-        XL = (2 * System.Math.PI) * F * inductance
-        Return XL
+        XL = CDec((2 * System.Math.PI) * F * inductance)
+
+        output = CStr(XL) + "Ω∠" + "90"
+        Return output
+    End Function
+
+    Private Function CalculateZLPolar(XL As Decimal, R As Decimal) As String
+        Dim ZL As String
+        Dim magnitude As Decimal
+        Dim theta As Decimal
+
+        magnitude = CDec(System.Math.Sqrt(R ^ 2 + XL ^ 2))
+        theta = CDec(System.Math.Atan((180 / System.Math.PI) * (XL / R)))
+
+        ZL = CStr(magnitude) + "Ω∠" + CStr(theta)
+        Return ZL
+    End Function
+
+
+    Private Function CalculateZParellel(XC1 As Decimal, XL1 As Decimal, XLPhase As Decimal) As Decimal
+        Dim invXC1 As Decimal
+
+
     End Function
 
 
@@ -253,27 +300,42 @@
         If UserInputIsValid() Then
             'ResultsListBox.Items.Add("Total Impedance")
 
-            Dim GeneratorCurrent As Decimal
-            GeneratorCurrent = CalculateCurrent(CDbl(SourceVoltageTrackBar.Value), CDbl(SeperateNumberFromSymbol((RgenComboBox.Text))))
-            ResultsListBox.Items.Add("Source Current" + EngineeringNotation(CDec(GeneratorCurrent).ToString("0.0000E+00")) + "A")
+            'Dim GeneratorCurrent As Decimal
+            'GeneratorCurrent = CalculateCurrent(CDec(SourceVoltageTrackBar.Value), CDec(SeperateNumberFromSymbol((RgenComboBox.Text))))
+            'ResultsListBox.Items.Add("Source Current" + EngineeringNotation(CDec(GeneratorCurrent).ToString("0.0000E+00")) + "A")
 
-            'ResultsListBox.Items.Add("R1: " + R1ComboBox.Text + R1PrefixComboBox.Text)
-            'ResultsListBox.Items.Add("C1: " + C1ComboBox.Text + C1PrefixComboBox.Text)
-            'ResultsListBox.Items.Add("C2: " + C2ComboBox.Text + C2PrefixComboBox.Text)
-            'ResultsListBox.Items.Add("L1: " + L1ComboBox.Text + L1PrefixComboBox.Text)
+            ResultsListBox.Items.Add("R1: " + R1ComboBox.Text + R1PrefixComboBox.Text)
+            ResultsListBox.Items.Add("C1: " + C1ComboBox.Text + C1PrefixComboBox.Text)
+            ResultsListBox.Items.Add("C2: " + C2ComboBox.Text + C2PrefixComboBox.Text)
+            ResultsListBox.Items.Add("L1: " + L1ComboBox.Text + L1PrefixComboBox.Text)
 
-            Dim XC1 As Decimal
-            XC1 = CalculateXCPolar(CDbl(C1ComboBox.Text), SeperateCPrefixFromSymbol(C1PrefixComboBox.Text), CDbl(FrequencyTextBox.Text))
-            ResultsListBox.Items.Add("XC1: " + EngineeringNotation(CDec(XC1).ToString("0.0000E+00")) + "Ω ∠-90°")
+            Dim XC1 As String
+            Dim XC1Magnitude As String
+            Dim XC1Theta As String
+            XC1 = CStr(CalculateXCPolar(CDec(C1ComboBox.Text), SeperateCPrefixFromSymbol(C1PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
+            XC1Magnitude = SeperateMagnitudePrefixFromAngle(XC1)
+            XC1Theta = SeperateThetaPrefixFromAngle(XC1)
+            ResultsListBox.Items.Add("XC1: " + EngineeringNotation(CDec(XC1Magnitude).ToString("0.0000E+00")) + "Ω∠" + XC1Theta + "°")
 
+            Dim XC2 As String
+            Dim XC2Magnitude As String
+            Dim XC2Theta As String
+            XC2 = CStr(CalculateXCPolar(CDec(C2ComboBox.Text), SeperateCPrefixFromSymbol(C2PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
+            XC2Magnitude = SeperateMagnitudePrefixFromAngle(XC2)
+            XC2Theta = SeperateThetaPrefixFromAngle(XC2)
+            ResultsListBox.Items.Add("XC2: " + EngineeringNotation(CDec(XC2Magnitude).ToString("0.0000E+00")) + "Ω∠" + XC2Theta + "°")
 
-            Dim XC2 As Decimal
-            XC2 = CalculateXCPolar(CDbl(C2ComboBox.Text), SeperateCPrefixFromSymbol(C2PrefixComboBox.Text), CDbl(FrequencyTextBox.Text))
-            ResultsListBox.Items.Add("XC2: " + EngineeringNotation(CDec(XC2).ToString("0.0000E+00")) + "Ω ∠-90°")
+            Dim XL1 As String
+            Dim XL1Magnitude As String
+            Dim XL1Theta As String
+            XL1 = CStr(CalculateXLPolar(CDec(L1ComboBox.Text), SeperateCPrefixFromSymbol(L1PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
+            XL1Magnitude = SeperateMagnitudePrefixFromAngle(XL1)
+            XL1Theta = SeperateThetaPrefixFromAngle(XL1)
+            ResultsListBox.Items.Add("XL1: " + EngineeringNotation(CDec(XL1Magnitude).ToString("0.0000E+00")) + "Ω∠" + XL1Theta + "°")
 
-            Dim XL1 As Decimal
-            XL1 = CalculateXLPolar(CDbl(L1ComboBox.Text), SeperateCPrefixFromSymbol(L1PrefixComboBox.Text), CDbl(FrequencyTextBox.Text))
-            ResultsListBox.Items.Add("XL1: " + EngineeringNotation(CDec(XL1).ToString("0.0000E+00")) + "Ω ∠+90°")
+            Dim ZL1 As String
+            ZL1 = CStr(CalculateZLPolar(CDec(XL1Magnitude), CDec(RWindingTextBox.Text)))
+            ResultsListBox.Items.Add("ZL1: " + ZL1 + "°")
 
             '    ResultsListBox.Items.Add("Impedance of L1")
             '    ResultsListBox.Items.Add("Impedance of the parallel combo of C2 and L1 (ZEQ)")
