@@ -2,9 +2,9 @@
 Option Explicit On
 'Angel Nava
 'Spring 2025
-'RCET2265
-'SayMyName
-'https://github.com/TheGoldenPorkchop/SayMyName
+'RCET
+'ACCalculator
+'https://github.com/TheGoldenPorkchop/ACCalculator
 Imports System.Data.SqlTypes
 Imports System.Runtime.Remoting.Messaging
 Imports System.Xml
