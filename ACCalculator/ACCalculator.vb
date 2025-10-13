@@ -5,6 +5,8 @@ Option Explicit On
 'RCET2265
 'SayMyName
 'https://github.com/TheGoldenPorkchop/SayMyName
+Imports System.Data.SqlTypes
+Imports System.Runtime.Remoting.Messaging
 Imports System.Xml
 
 Public Class ACCalculator
@@ -171,6 +173,60 @@ Public Class ACCalculator
         Else
             Prefix = CStr(Mantissa) + "?"
         End If
+
+        Return Prefix
+    End Function
+
+    Private Function EngNotationPrefix(Value As String) As String
+        Dim Answer As String()
+        Answer = Split(Value, "E")
+        Dim Mantissa As Decimal = CDec(Answer(0))
+        Dim exponentValue As Decimal = CDec(Answer(1))
+        Dim Prefix As String = ""
+
+        Do Until exponentValue Mod 3 = 0
+            Mantissa = Mantissa * 10
+            exponentValue = exponentValue - 1
+        Loop
+
+        If exponentValue / 3 = -4 Then
+            Prefix = "p"
+        ElseIf exponentValue / 3 = -3 Then
+            Prefix = "n"
+        ElseIf exponentValue / 3 = -2 Then
+            Prefix = "µ"
+        ElseIf exponentValue / 3 = -1 Then
+            Prefix = "m"
+        ElseIf exponentValue / 3 = 0 Then
+            Prefix = ""
+        ElseIf exponentValue / 3 = 1 Then
+            Prefix = "K"
+        ElseIf exponentValue / 3 = 2 Then
+            Prefix = "M"
+        ElseIf exponentValue / 3 = 3 Then
+            Prefix = "G"
+        ElseIf exponentValue / 3 = 4 Then
+            Prefix = "T"
+        Else
+            Prefix = "?"
+        End If
+
+        Return Prefix
+    End Function
+
+    Private Function EngNotationMantissa(Value As String) As String
+        Dim Answer As String()
+        Answer = Split(Value, "E")
+        Dim Mantissa As Decimal = CDec(Answer(0))
+        Dim exponentValue As Decimal = CDec(Answer(1))
+        Dim Prefix As String = ""
+
+        Do Until exponentValue Mod 3 = 0
+            Mantissa = Mantissa * 10
+            exponentValue = exponentValue - 1
+        Loop
+
+        Prefix = CStr(Mantissa)
 
         Return Prefix
     End Function
@@ -398,8 +454,8 @@ Public Class ACCalculator
         magnitude = IMagnitude * ZMagnitude
         theta = ITheta + ZTheta
 
-        output = CStr(magnitude) + "V∠" + CStr(theta)
-        Return output
+        Output = CStr(magnitude) + "V∠" + CStr(theta)
+        Return Output
     End Function
 
     Private Function CalculateCurrent(VMagnitude As Decimal, VTheta As Decimal, ZMagnitude As Decimal, ZTheta As Decimal) As String
@@ -414,6 +470,19 @@ Public Class ACCalculator
         Return Output
     End Function
 
+    Private Function PolarToRectangular(Magnitude As Decimal, Theta As Decimal, symbol As String) As String
+        Dim real As Decimal
+        Dim imaginary As Decimal
+        Dim output As String
+
+        imaginary = CDec(Magnitude * System.Math.Sin(Theta / (180 / System.Math.PI)))
+        real = CDec(Magnitude * System.Math.Cos(Theta / (180 / System.Math.PI)))
+
+        output = "j" + CStr(imaginary) + symbol + " + " + CStr(real) + symbol
+        Return output
+    End Function
+
+
     'Event Handlers--------------------------------------------------------------------------------------------------
 
     Private Sub CloseButton_Click(sender As Object, e As EventArgs) Handles CloseButton.Click
@@ -426,7 +495,6 @@ Public Class ACCalculator
         If UserInputIsValid() Then
 
             'CALCULATIONS
-            'ResultsListBox.Items.Add("Total Impedance")
             Dim XC1 As String
             Dim XC1Magnitude As String
             Dim XC1Theta As String
@@ -546,51 +614,43 @@ Public Class ACCalculator
             Dim IL1 As String
             Dim IL1Magnitude As String
             Dim IL1Theta As String
-            IL1 = CStr(CalculateCurrent(CDec(VL1Magnitude), CDec(VL1Theta), CDec(XL1Magnitude), CDec(XL1Theta)))
+            IL1 = CStr(CalculateCurrent(CDec(VL1Magnitude), CDec(VL1Theta), CDec(ZL1Magnitude), CDec(ZL1Theta)))
             IL1Magnitude = SeperateMagnitudePrefixFromAAngle(IL1)
             IL1Theta = SeperateThetaPrefixFromAAngle(IL1)
 
             'Displays ---------------------------------------------------------------------------------------------------------------------------------------------
             ResultsListBox.Items.Add("ZTotal: " + EngineeringNotation(CDec(ZTotalMagnitude).ToString("0.0000E+00")) + "Ω∠" + ZTotalTheta + "°")
 
-            ResultsListBox.Items.Add("Source Current: " + EngineeringNotation(CDec(ISourceMagnitude).ToString("0.0000E+00")) + "A∠" + ISourceTheta + "°")
+                ResultsListBox.Items.Add("Source Current: " + EngineeringNotation(CDec(ISourceMagnitude).ToString("0.0000E+00")) + "A∠" + ISourceTheta + "°")
 
-            ResultsListBox.Items.Add("R1: " + R1ComboBox.Text + R1PrefixComboBox.Text)
-            ResultsListBox.Items.Add("C1: " + C1ComboBox.Text + C1PrefixComboBox.Text)
-            ResultsListBox.Items.Add("C2: " + C2ComboBox.Text + C2PrefixComboBox.Text)
-            ResultsListBox.Items.Add("L1: " + L1ComboBox.Text + L1PrefixComboBox.Text)
+                ResultsListBox.Items.Add("R1: " + R1ComboBox.Text + R1PrefixComboBox.Text)
+                ResultsListBox.Items.Add("C1: " + C1ComboBox.Text + C1PrefixComboBox.Text)
+                ResultsListBox.Items.Add("C2: " + C2ComboBox.Text + C2PrefixComboBox.Text)
+                ResultsListBox.Items.Add("L1: " + L1ComboBox.Text + L1PrefixComboBox.Text)
 
-            ResultsListBox.Items.Add("XC1: " + EngineeringNotation(CDec(XC1Magnitude).ToString("0.0000E+00")) + "Ω∠" + XC1Theta + "°")
-            ResultsListBox.Items.Add("XC2: " + EngineeringNotation(CDec(XC2Magnitude).ToString("0.0000E+00")) + "Ω∠" + XC2Theta + "°")
-            ResultsListBox.Items.Add("XL1: " + EngineeringNotation(CDec(XL1Magnitude).ToString("0.0000E+00")) + "Ω∠" + XL1Theta + "°")
-            ResultsListBox.Items.Add("ZL1: " + EngineeringNotation(CDec(ZL1Magnitude).ToString("0.0000E+00")) + "Ω∠" + ZL1Theta + "°")
+                ResultsListBox.Items.Add("XC1: " + EngineeringNotation(CDec(XC1Magnitude).ToString("0.0000E+00")) + "Ω∠" + XC1Theta + "°")
+                ResultsListBox.Items.Add("XC2: " + EngineeringNotation(CDec(XC2Magnitude).ToString("0.0000E+00")) + "Ω∠" + XC2Theta + "°")
+                ResultsListBox.Items.Add("XL1: " + EngineeringNotation(CDec(XL1Magnitude).ToString("0.0000E+00")) + "Ω∠" + XL1Theta + "°")
+                ResultsListBox.Items.Add("ZL1: " + EngineeringNotation(CDec(ZL1Magnitude).ToString("0.0000E+00")) + "Ω∠" + ZL1Theta + "°")
 
-            ResultsListBox.Items.Add("ZParellel: " + EngineeringNotation(CDec(ZParMagnitude).ToString("0.0000E+00")) + "Ω∠" + ZParTheta + "°")
+                ResultsListBox.Items.Add("ZParellel: " + EngineeringNotation(CDec(ZParMagnitude).ToString("0.0000E+00")) + "Ω∠" + ZParTheta + "°")
 
-            ResultsListBox.Items.Add("VRgen: " + EngineeringNotation(CDec(VRgenMagnitude).ToString("0.0000E+00")) + "V∠" + VRgenTheta + "°")
-            ResultsListBox.Items.Add("VR1: " + EngineeringNotation(CDec(VR1Magnitude).ToString("0.0000E+00")) + "V∠" + VR1Theta + "°")
-            ResultsListBox.Items.Add("VC1: " + EngineeringNotation(CDec(VC1Magnitude).ToString("0.0000E+00")) + "V∠" + VC1Theta + "°")
-            ResultsListBox.Items.Add("VC2: " + EngineeringNotation(CDec(VC2Magnitude).ToString("0.0000E+00")) + "V∠" + VC2Theta + "°")
-            ResultsListBox.Items.Add("VL1: " + EngineeringNotation(CDec(VL1Magnitude).ToString("0.0000E+00")) + "V∠" + VL1Theta + "°")
+                ResultsListBox.Items.Add("VRgen: " + EngineeringNotation(CDec(VRgenMagnitude).ToString("0.0000E+00")) + "V∠" + VRgenTheta + "°")
+                ResultsListBox.Items.Add("VR1: " + EngineeringNotation(CDec(VR1Magnitude).ToString("0.0000E+00")) + "V∠" + VR1Theta + "°")
+                ResultsListBox.Items.Add("VC1: " + EngineeringNotation(CDec(VC1Magnitude).ToString("0.0000E+00")) + "V∠" + VC1Theta + "°")
+                ResultsListBox.Items.Add("VC2: " + EngineeringNotation(CDec(VC2Magnitude).ToString("0.0000E+00")) + "V∠" + VC2Theta + "°")
+                ResultsListBox.Items.Add("VL1: " + EngineeringNotation(CDec(VL1Magnitude).ToString("0.0000E+00")) + "V∠" + VL1Theta + "°")
 
-            ResultsListBox.Items.Add("IRgen: " + EngineeringNotation(CDec(IRgenMagnitude).ToString("0.0000E+00")) + "A∠" + IRgenTheta + "°")
-            ResultsListBox.Items.Add("IR1: " + EngineeringNotation(CDec(IR1Magnitude).ToString("0.0000E+00")) + "A∠" + IR1Theta + "°")
-            ResultsListBox.Items.Add("IC1: " + EngineeringNotation(CDec(IC1Magnitude).ToString("0.0000E+00")) + "A∠" + IC1Theta + "°")
-            ResultsListBox.Items.Add("IC2: " + EngineeringNotation(CDec(IC2Magnitude).ToString("0.0000E+00")) + "A∠" + IC2Theta + "°")
+                ResultsListBox.Items.Add("IRgen: " + EngineeringNotation(CDec(IRgenMagnitude).ToString("0.0000E+00")) + "A∠" + IRgenTheta + "°")
+                ResultsListBox.Items.Add("IR1: " + EngineeringNotation(CDec(IR1Magnitude).ToString("0.0000E+00")) + "A∠" + IR1Theta + "°")
+                ResultsListBox.Items.Add("IC1: " + EngineeringNotation(CDec(IC1Magnitude).ToString("0.0000E+00")) + "A∠" + IC1Theta + "°")
+                ResultsListBox.Items.Add("IC2: " + EngineeringNotation(CDec(IC2Magnitude).ToString("0.0000E+00")) + "A∠" + IC2Theta + "°")
             ResultsListBox.Items.Add("IL1: " + EngineeringNotation(CDec(IL1Magnitude).ToString("0.0000E+00")) + "A∠" + IL1Theta + "°")
 
-            '    ResultsListBox.Items.Add("IRgen")
-            '    ResultsListBox.Items.Add("IR1")
-            '    ResultsListBox.Items.Add("IC1")
-            '    ResultsListBox.Items.Add("IC2")
-            '    ResultsListBox.Items.Add("IL1")
             '    ResultsListBox.Items.Add("Real Power (P) Watts")
             '    ResultsListBox.Items.Add("Reactive power (Q) VARS")
             '    ResultsListBox.Items.Add("Apparent Power (S) VA")
-            '
-            'ResultsListBox.Items.Add(R1ComboBox.Text)
 
-            'ResultsListBox.Items.Add("Joel")
         End If
 
     End Sub

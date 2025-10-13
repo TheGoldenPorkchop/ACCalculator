@@ -163,7 +163,7 @@ Partial Class ACCalculator
         '
         Me.ResultsListBox.FormattingEnabled = True
         Me.ResultsListBox.ItemHeight = 16
-        Me.ResultsListBox.Location = New System.Drawing.Point(407, 19)
+        Me.ResultsListBox.Location = New System.Drawing.Point(294, 12)
         Me.ResultsListBox.Margin = New System.Windows.Forms.Padding(3, 2, 3, 2)
         Me.ResultsListBox.Name = "ResultsListBox"
         Me.ResultsListBox.Size = New System.Drawing.Size(373, 420)
@@ -171,7 +171,7 @@ Partial Class ACCalculator
         '
         'CalculateButton
         '
-        Me.CalculateButton.Location = New System.Drawing.Point(407, 445)
+        Me.CalculateButton.Location = New System.Drawing.Point(294, 438)
         Me.CalculateButton.Margin = New System.Windows.Forms.Padding(3, 2, 3, 2)
         Me.CalculateButton.Name = "CalculateButton"
         Me.CalculateButton.Size = New System.Drawing.Size(121, 23)
@@ -181,7 +181,7 @@ Partial Class ACCalculator
         '
         'ClearButton
         '
-        Me.ClearButton.Location = New System.Drawing.Point(534, 445)
+        Me.ClearButton.Location = New System.Drawing.Point(421, 438)
         Me.ClearButton.Margin = New System.Windows.Forms.Padding(3, 2, 3, 2)
         Me.ClearButton.Name = "ClearButton"
         Me.ClearButton.Size = New System.Drawing.Size(121, 23)
@@ -191,7 +191,7 @@ Partial Class ACCalculator
         '
         'CloseButton
         '
-        Me.CloseButton.Location = New System.Drawing.Point(659, 445)
+        Me.CloseButton.Location = New System.Drawing.Point(546, 438)
         Me.CloseButton.Margin = New System.Windows.Forms.Padding(3, 2, 3, 2)
         Me.CloseButton.Name = "CloseButton"
         Me.CloseButton.Size = New System.Drawing.Size(121, 23)
@@ -304,7 +304,7 @@ Partial Class ACCalculator
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(8.0!, 16.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(851, 479)
+        Me.ClientSize = New System.Drawing.Size(1618, 479)
         Me.Controls.Add(Me.L1GroupBox)
         Me.Controls.Add(Me.C2GroupBox)
         Me.Controls.Add(Me.C1GroupBox)
