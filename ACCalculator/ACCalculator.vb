@@ -259,12 +259,6 @@ Public Class ACCalculator
         Return valid
     End Function
 
-    Private Function CalculateCurrent(Voltage As Decimal, Resistance As Decimal) As Decimal
-        Dim Current As Decimal
-        Current = Voltage / Resistance
-        Return Current
-    End Function
-
     Private Function CalculateXCPolar(C As Decimal, Prefix As String, F As Decimal) As String
         Dim exponentValue As Integer
         Dim capacitance As Decimal
@@ -408,11 +402,22 @@ Public Class ACCalculator
         Return output
     End Function
 
+    Private Function CalculateCurrent(VMagnitude As Decimal, VTheta As Decimal, ZMagnitude As Decimal, ZTheta As Decimal) As String
+        Dim magnitude As Decimal
+        Dim theta As Decimal
+        Dim Output As String
+
+        magnitude = VMagnitude / ZMagnitude
+        theta = VTheta - ZTheta
+
+        Output = CStr(magnitude) + "A∠" + CStr(theta)
+        Return Output
+    End Function
+
     'Event Handlers--------------------------------------------------------------------------------------------------
 
     Private Sub CloseButton_Click(sender As Object, e As EventArgs) Handles CloseButton.Click
         Me.Close()
-
     End Sub
 
 
@@ -510,6 +515,41 @@ Public Class ACCalculator
             VL1Magnitude = SeperateMagnitudePrefixFromVAngle(VL1)
             VL1Theta = SeperateThetaPrefixFromVAngle(VL1)
 
+            Dim IRgen As String
+            Dim IRgenMagnitude As String
+            Dim IRgenTheta As String
+            IRgen = CStr(CalculateCurrent(CDec(VRgenMagnitude), CDec(VRgenTheta), Rgen, 0))
+            IRgenMagnitude = SeperateMagnitudePrefixFromAAngle(IRgen)
+            IRgenTheta = SeperateThetaPrefixFromAAngle(IRgen)
+
+            Dim IR1 As String
+            Dim IR1Magnitude As String
+            Dim IR1Theta As String
+            IR1 = CStr(CalculateCurrent(CDec(VR1Magnitude), CDec(VR1Theta), R1, 0))
+            IR1Magnitude = SeperateMagnitudePrefixFromAAngle(IR1)
+            IR1Theta = SeperateThetaPrefixFromAAngle(IR1)
+
+            Dim IC1 As String
+            Dim IC1Magnitude As String
+            Dim IC1Theta As String
+            IC1 = CStr(CalculateCurrent(CDec(VC1Magnitude), CDec(VC1Theta), CDec(XC1Magnitude), CDec(XC1Theta)))
+            IC1Magnitude = SeperateMagnitudePrefixFromAAngle(IC1)
+            IC1Theta = SeperateThetaPrefixFromAAngle(IC1)
+
+            Dim IC2 As String
+            Dim IC2Magnitude As String
+            Dim IC2Theta As String
+            IC2 = CStr(CalculateCurrent(CDec(VC2Magnitude), CDec(VC2Theta), CDec(XC2Magnitude), CDec(XC2Theta)))
+            IC2Magnitude = SeperateMagnitudePrefixFromAAngle(IC2)
+            IC2Theta = SeperateThetaPrefixFromAAngle(IC2)
+
+            Dim IL1 As String
+            Dim IL1Magnitude As String
+            Dim IL1Theta As String
+            IL1 = CStr(CalculateCurrent(CDec(VL1Magnitude), CDec(VL1Theta), CDec(XL1Magnitude), CDec(XL1Theta)))
+            IL1Magnitude = SeperateMagnitudePrefixFromAAngle(IL1)
+            IL1Theta = SeperateThetaPrefixFromAAngle(IL1)
+
             'Displays ---------------------------------------------------------------------------------------------------------------------------------------------
             ResultsListBox.Items.Add("ZTotal: " + EngineeringNotation(CDec(ZTotalMagnitude).ToString("0.0000E+00")) + "Ω∠" + ZTotalTheta + "°")
 
@@ -532,6 +572,12 @@ Public Class ACCalculator
             ResultsListBox.Items.Add("VC1: " + EngineeringNotation(CDec(VC1Magnitude).ToString("0.0000E+00")) + "V∠" + VC1Theta + "°")
             ResultsListBox.Items.Add("VC2: " + EngineeringNotation(CDec(VC2Magnitude).ToString("0.0000E+00")) + "V∠" + VC2Theta + "°")
             ResultsListBox.Items.Add("VL1: " + EngineeringNotation(CDec(VL1Magnitude).ToString("0.0000E+00")) + "V∠" + VL1Theta + "°")
+
+            ResultsListBox.Items.Add("IRgen: " + EngineeringNotation(CDec(IRgenMagnitude).ToString("0.0000E+00")) + "A∠" + IRgenTheta + "°")
+            ResultsListBox.Items.Add("IR1: " + EngineeringNotation(CDec(IR1Magnitude).ToString("0.0000E+00")) + "A∠" + IR1Theta + "°")
+            ResultsListBox.Items.Add("IC1: " + EngineeringNotation(CDec(IC1Magnitude).ToString("0.0000E+00")) + "A∠" + IC1Theta + "°")
+            ResultsListBox.Items.Add("IC2: " + EngineeringNotation(CDec(IC2Magnitude).ToString("0.0000E+00")) + "A∠" + IC2Theta + "°")
+            ResultsListBox.Items.Add("IL1: " + EngineeringNotation(CDec(IL1Magnitude).ToString("0.0000E+00")) + "A∠" + IL1Theta + "°")
 
             '    ResultsListBox.Items.Add("IRgen")
             '    ResultsListBox.Items.Add("IR1")
