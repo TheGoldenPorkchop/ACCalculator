@@ -1,10 +1,11 @@
-﻿'Angel Nava
+﻿Option Strict On
+Option Explicit On
+'Angel Nava
 'Spring 2025
 'RCET2265
 'SayMyName
 'https://github.com/TheGoldenPorkchop/SayMyName
-Option Strict On
-Option Explicit On
+Imports System.Xml
 
 Public Class ACCalculator
 
@@ -95,16 +96,44 @@ Public Class ACCalculator
         Return prefix
     End Function
 
-    Private Function SeperateMagnitudePrefixFromAngle(Value As String) As String
+    Private Function SeperateMagnitudePrefixFromΩAngle(Value As String) As String
         Dim L As String()
         L = Split(Value, "Ω∠")
         Dim magnitude As String = L(0)
         Return magnitude
     End Function
 
-    Private Function SeperateThetaPrefixFromAngle(Value As String) As String
+    Private Function SeperateMagnitudePrefixFromAAngle(Value As String) As String
+        Dim L As String()
+        L = Split(Value, "A∠")
+        Dim magnitude As String = L(0)
+        Return magnitude
+    End Function
+
+    Private Function SeperateMagnitudePrefixFromVAngle(Value As String) As String
+        Dim L As String()
+        L = Split(Value, "V∠")
+        Dim magnitude As String = L(0)
+        Return magnitude
+    End Function
+
+    Private Function SeperateThetaPrefixFromΩAngle(Value As String) As String
         Dim L As String()
         L = Split(Value, "Ω∠")
+        Dim theta As String = L(1)
+        Return theta
+    End Function
+
+    Private Function SeperateThetaPrefixFromAAngle(Value As String) As String
+        Dim L As String()
+        L = Split(Value, "A∠")
+        Dim theta As String = L(1)
+        Return theta
+    End Function
+
+    Private Function SeperateThetaPrefixFromVAngle(Value As String) As String
+        Dim L As String()
+        L = Split(Value, "V∠")
         Dim theta As String = L(1)
         Return theta
     End Function
@@ -252,6 +281,16 @@ Public Class ACCalculator
         Return output
     End Function
 
+    Private Function CalculateR1(R As Decimal, Prefix As String) As Decimal
+        Dim exponentValue As Integer
+        Dim Resistance As Decimal
+
+        exponentValue = CInt(ReadPrefix(Prefix))
+        Resistance = CDec(R * (10 ^ exponentValue))
+
+        Return Resistance
+    End Function
+
     Private Function CalculateXLPolar(L As Decimal, Prefix As String, F As Decimal) As String
         Dim exponentValue As Integer
         Dim inductance As Decimal
@@ -273,19 +312,101 @@ Public Class ACCalculator
         Dim theta As Decimal
 
         magnitude = CDec(System.Math.Sqrt(R ^ 2 + XL ^ 2))
-        theta = CDec(System.Math.Atan((180 / System.Math.PI) * (XL / R)))
+        theta = CDec(System.Math.Atan(XL / R))
+        theta = CDec(theta * (180 / System.Math.PI))
 
         ZL = CStr(magnitude) + "Ω∠" + CStr(theta)
         Return ZL
     End Function
 
 
-    Private Function CalculateZParellel(XC1 As Decimal, XL1 As Decimal, XLPhase As Decimal) As Decimal
+    Private Function CalculateZParellel(XC1 As Decimal, XL1 As Decimal, XL1Theta As Decimal) As String
         Dim invXC1 As Decimal
+        Dim invXL1 As Decimal
+        Dim invXL1Theta As Decimal
+
+        Dim JXC As Decimal
+        Dim RXL As Decimal
+        Dim JXL As Decimal
+
+        Dim JTotal As Decimal
+        Dim premagnitude As Decimal
+        Dim pretheta As Decimal
+
+        Dim magnitude As Decimal
+        Dim theta As Decimal
+        Dim output As String
+
+        invXC1 = 1 / XC1
+        invXL1 = 1 / XL1
+        invXL1Theta = XL1Theta - (2 * XL1Theta)
 
 
+        JXC = CDec(invXC1 * System.Math.Sin(90 / (180 / System.Math.PI)))
+        JXL = CDec(invXL1 * System.Math.Sin(invXL1Theta / (180 / System.Math.PI)))
+        RXL = CDec(invXL1 * System.Math.Cos(invXL1Theta / (180 / System.Math.PI)))
+
+        JTotal = JXC + JXL
+        premagnitude = CDec(System.Math.Sqrt(RXL ^ 2 + JTotal ^ 2))
+        pretheta = CDec(System.Math.Atan(JTotal / RXL))
+        pretheta = CDec(pretheta * (180 / System.Math.PI))
+
+        magnitude = 1 / premagnitude
+        theta = pretheta - (2 * pretheta)
+        output = CStr(magnitude) + "Ω∠" + CStr(theta)
+        Return output
     End Function
 
+    Private Function CalculateTotalImpedance(Rgen As Decimal, R1 As Decimal, XC1 As Decimal, ZParMagnitude As Decimal, ZParTheta As Decimal) As String
+        Dim real As Decimal
+        Dim imaginary As Decimal
+
+        Dim RZPar As Decimal
+        Dim JZPar As Decimal
+
+        Dim magnitude As Decimal
+        Dim theta As Decimal
+
+        Dim output As String
+
+        JZPar = CDec(ZParMagnitude * System.Math.Sin(ZParTheta / (180 / System.Math.PI)))
+        RZPar = CDec(ZParMagnitude * System.Math.Cos(ZParTheta / (180 / System.Math.PI)))
+
+        real = Rgen + R1 + RZPar
+        imaginary = JZPar - XC1
+
+        magnitude = CDec(System.Math.Sqrt(real ^ 2 + imaginary ^ 2))
+        theta = CDec(System.Math.Atan(imaginary / real))
+        theta = CDec(theta * (180 / System.Math.PI))
+
+        output = CStr(magnitude) + "Ω∠" + CStr(theta)
+        Return output
+    End Function
+
+    Private Function CalculateSourceCurrent(Vgen As Decimal, ZTotalMagnitude As Decimal, ZTotalTheta As Decimal) As String
+        Dim magnitude As Decimal
+        Dim theta As Decimal
+        Dim output As String
+
+        theta = ZTotalTheta - (2 * ZTotalTheta)
+
+        magnitude = Vgen / ZTotalMagnitude
+
+        output = CStr(magnitude) + "A∠" + CStr(theta)
+        Return output
+    End Function
+
+    Private Function CalculateVoltage(IMagnitude As Decimal, ITheta As Decimal, ZMagnitude As Decimal, ZTheta As Decimal) As String
+        Dim magnitude As Decimal
+        Dim theta As Decimal
+        Dim Output As String
+
+        magnitude = IMagnitude * ZMagnitude
+        theta = ITheta + ZTheta
+
+        output = CStr(magnitude) + "V∠" + CStr(theta)
+        Return output
+    End Function
 
     'Event Handlers--------------------------------------------------------------------------------------------------
 
@@ -298,52 +419,120 @@ Public Class ACCalculator
 
     Private Sub CalculateButton_Click(sender As Object, e As EventArgs) Handles CalculateButton.Click
         If UserInputIsValid() Then
-            'ResultsListBox.Items.Add("Total Impedance")
 
-            'Dim GeneratorCurrent As Decimal
-            'GeneratorCurrent = CalculateCurrent(CDec(SourceVoltageTrackBar.Value), CDec(SeperateNumberFromSymbol((RgenComboBox.Text))))
-            'ResultsListBox.Items.Add("Source Current" + EngineeringNotation(CDec(GeneratorCurrent).ToString("0.0000E+00")) + "A")
+            'CALCULATIONS
+            'ResultsListBox.Items.Add("Total Impedance")
+            Dim XC1 As String
+            Dim XC1Magnitude As String
+            Dim XC1Theta As String
+            XC1 = CStr(CalculateXCPolar(CDec(C1ComboBox.Text), SeperateCPrefixFromSymbol(C1PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
+            XC1Magnitude = SeperateMagnitudePrefixFromΩAngle(XC1)
+            XC1Theta = SeperateThetaPrefixFromΩAngle(XC1)
+
+            Dim XC2 As String
+            Dim XC2Magnitude As String
+            Dim XC2Theta As String
+            XC2 = CStr(CalculateXCPolar(CDec(C2ComboBox.Text), SeperateCPrefixFromSymbol(C2PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
+            XC2Magnitude = SeperateMagnitudePrefixFromΩAngle(XC2)
+            XC2Theta = SeperateThetaPrefixFromΩAngle(XC2)
+
+            Dim XL1 As String
+            Dim XL1Magnitude As String
+            Dim XL1Theta As String
+            XL1 = CStr(CalculateXLPolar(CDec(L1ComboBox.Text), SeperateCPrefixFromSymbol(L1PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
+            XL1Magnitude = SeperateMagnitudePrefixFromΩAngle(XL1)
+            XL1Theta = SeperateThetaPrefixFromΩAngle(XL1)
+
+            Dim ZL1 As String
+            Dim ZL1Magnitude As String
+            Dim ZL1Theta As String
+            ZL1 = CStr(CalculateZLPolar(CDec(XL1Magnitude), CDec(RWindingTextBox.Text)))
+            ZL1Magnitude = SeperateMagnitudePrefixFromΩAngle(ZL1)
+            ZL1Theta = SeperateThetaPrefixFromΩAngle(ZL1)
+
+            Dim ZPar As String
+            Dim ZParMagnitude As String
+            Dim ZParTheta As String
+            ZPar = CStr(CalculateZParellel(CDec(XC2Magnitude), CDec(XL1Magnitude), CDec(XL1Theta)))
+            ZParMagnitude = SeperateMagnitudePrefixFromΩAngle(ZPar)
+            ZParTheta = SeperateThetaPrefixFromΩAngle(ZPar)
+
+            Dim ZTotal As String
+            Dim ZTotalMagnitude As String
+            Dim ZTotalTheta As String
+            Dim Rgen As Decimal
+            Rgen = CDec(SeperateNumberFromSymbol(RgenComboBox.Text))
+            ZTotal = CStr(CalculateTotalImpedance(Rgen, CDec(R1ComboBox.Text), CDec(XC1Magnitude), CDec(ZParMagnitude), CDec(ZParTheta)))
+            ZTotalMagnitude = SeperateMagnitudePrefixFromΩAngle(ZTotal)
+            ZTotalTheta = SeperateThetaPrefixFromΩAngle(ZTotal)
+
+            Dim ISource As String
+            Dim ISourceMagnitude As String
+            Dim ISourceTheta As String
+            ISource = CStr(CalculateSourceCurrent(CDec(SourceVoltageTrackBar.Value), CDec(ZTotalMagnitude), CDec(ZTotalTheta)))
+            ISourceMagnitude = SeperateMagnitudePrefixFromAAngle(ISource)
+            ISourceTheta = SeperateThetaPrefixFromAAngle(ISource)
+
+            Dim VRgen As String
+            Dim VRgenMagnitude As String
+            Dim VRgenTheta As String
+            VRgen = CStr(CalculateVoltage(CDec(ISourceMagnitude), CDec(ISourceTheta), Rgen, 0))
+            VRgenMagnitude = SeperateMagnitudePrefixFromVAngle(VRgen)
+            VRgenTheta = SeperateThetaPrefixFromVAngle(VRgen)
+
+            Dim VR1 As String
+            Dim VR1Magnitude As String
+            Dim VR1Theta As String
+            Dim R1 As Decimal
+            R1 = CalculateR1(CDec(R1ComboBox.Text), SeperateCPrefixFromSymbol(R1PrefixComboBox.Text))
+            VR1 = CStr(CalculateVoltage(CDec(ISourceMagnitude), CDec(ISourceTheta), R1, 0))
+            VR1Magnitude = SeperateMagnitudePrefixFromVAngle(VR1)
+            VR1Theta = SeperateThetaPrefixFromVAngle(VR1)
+
+            Dim VC1 As String
+            Dim VC1Magnitude As String
+            Dim VC1Theta As String
+            VC1 = CStr(CalculateVoltage(CDec(ISourceMagnitude), CDec(ISourceTheta), CDec(XC1Magnitude), CDec(XC1Theta)))
+            VC1Magnitude = SeperateMagnitudePrefixFromVAngle(VC1)
+            VC1Theta = SeperateThetaPrefixFromVAngle(VC1)
+
+            Dim VC2 As String
+            Dim VC2Magnitude As String
+            Dim VC2Theta As String
+            VC2 = CStr(CalculateVoltage(CDec(ISourceMagnitude), CDec(ISourceTheta), CDec(ZParMagnitude), CDec(ZParTheta)))
+            VC2Magnitude = SeperateMagnitudePrefixFromVAngle(VC2)
+            VC2Theta = SeperateThetaPrefixFromVAngle(VC2)
+
+            Dim VL1 As String
+            Dim VL1Magnitude As String
+            Dim VL1Theta As String
+            VL1 = CStr(CalculateVoltage(CDec(ISourceMagnitude), CDec(ISourceTheta), CDec(ZParMagnitude), CDec(ZParTheta)))
+            VL1Magnitude = SeperateMagnitudePrefixFromVAngle(VL1)
+            VL1Theta = SeperateThetaPrefixFromVAngle(VL1)
+
+            'Displays ---------------------------------------------------------------------------------------------------------------------------------------------
+            ResultsListBox.Items.Add("ZTotal: " + EngineeringNotation(CDec(ZTotalMagnitude).ToString("0.0000E+00")) + "Ω∠" + ZTotalTheta + "°")
+
+            ResultsListBox.Items.Add("Source Current: " + EngineeringNotation(CDec(ISourceMagnitude).ToString("0.0000E+00")) + "A∠" + ISourceTheta + "°")
 
             ResultsListBox.Items.Add("R1: " + R1ComboBox.Text + R1PrefixComboBox.Text)
             ResultsListBox.Items.Add("C1: " + C1ComboBox.Text + C1PrefixComboBox.Text)
             ResultsListBox.Items.Add("C2: " + C2ComboBox.Text + C2PrefixComboBox.Text)
             ResultsListBox.Items.Add("L1: " + L1ComboBox.Text + L1PrefixComboBox.Text)
 
-            Dim XC1 As String
-            Dim XC1Magnitude As String
-            Dim XC1Theta As String
-            XC1 = CStr(CalculateXCPolar(CDec(C1ComboBox.Text), SeperateCPrefixFromSymbol(C1PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
-            XC1Magnitude = SeperateMagnitudePrefixFromAngle(XC1)
-            XC1Theta = SeperateThetaPrefixFromAngle(XC1)
             ResultsListBox.Items.Add("XC1: " + EngineeringNotation(CDec(XC1Magnitude).ToString("0.0000E+00")) + "Ω∠" + XC1Theta + "°")
-
-            Dim XC2 As String
-            Dim XC2Magnitude As String
-            Dim XC2Theta As String
-            XC2 = CStr(CalculateXCPolar(CDec(C2ComboBox.Text), SeperateCPrefixFromSymbol(C2PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
-            XC2Magnitude = SeperateMagnitudePrefixFromAngle(XC2)
-            XC2Theta = SeperateThetaPrefixFromAngle(XC2)
             ResultsListBox.Items.Add("XC2: " + EngineeringNotation(CDec(XC2Magnitude).ToString("0.0000E+00")) + "Ω∠" + XC2Theta + "°")
-
-            Dim XL1 As String
-            Dim XL1Magnitude As String
-            Dim XL1Theta As String
-            XL1 = CStr(CalculateXLPolar(CDec(L1ComboBox.Text), SeperateCPrefixFromSymbol(L1PrefixComboBox.Text), CDec(FrequencyTextBox.Text)))
-            XL1Magnitude = SeperateMagnitudePrefixFromAngle(XL1)
-            XL1Theta = SeperateThetaPrefixFromAngle(XL1)
             ResultsListBox.Items.Add("XL1: " + EngineeringNotation(CDec(XL1Magnitude).ToString("0.0000E+00")) + "Ω∠" + XL1Theta + "°")
+            ResultsListBox.Items.Add("ZL1: " + EngineeringNotation(CDec(ZL1Magnitude).ToString("0.0000E+00")) + "Ω∠" + ZL1Theta + "°")
 
-            Dim ZL1 As String
-            ZL1 = CStr(CalculateZLPolar(CDec(XL1Magnitude), CDec(RWindingTextBox.Text)))
-            ResultsListBox.Items.Add("ZL1: " + ZL1 + "°")
+            ResultsListBox.Items.Add("ZParellel: " + EngineeringNotation(CDec(ZParMagnitude).ToString("0.0000E+00")) + "Ω∠" + ZParTheta + "°")
 
-            '    ResultsListBox.Items.Add("Impedance of L1")
-            '    ResultsListBox.Items.Add("Impedance of the parallel combo of C2 and L1 (ZEQ)")
-            '    ResultsListBox.Items.Add("Voltage across VRgen")
-            '    ResultsListBox.Items.Add("VR1")
-            '    ResultsListBox.Items.Add("VC1")
-            '    ResultsListBox.Items.Add("VC2")
-            '    ResultsListBox.Items.Add("VL1")
+            ResultsListBox.Items.Add("VRgen: " + EngineeringNotation(CDec(VRgenMagnitude).ToString("0.0000E+00")) + "V∠" + VRgenTheta + "°")
+            ResultsListBox.Items.Add("VR1: " + EngineeringNotation(CDec(VR1Magnitude).ToString("0.0000E+00")) + "V∠" + VR1Theta + "°")
+            ResultsListBox.Items.Add("VC1: " + EngineeringNotation(CDec(VC1Magnitude).ToString("0.0000E+00")) + "V∠" + VC1Theta + "°")
+            ResultsListBox.Items.Add("VC2: " + EngineeringNotation(CDec(VC2Magnitude).ToString("0.0000E+00")) + "V∠" + VC2Theta + "°")
+            ResultsListBox.Items.Add("VL1: " + EngineeringNotation(CDec(VL1Magnitude).ToString("0.0000E+00")) + "V∠" + VL1Theta + "°")
+
             '    ResultsListBox.Items.Add("IRgen")
             '    ResultsListBox.Items.Add("IR1")
             '    ResultsListBox.Items.Add("IC1")
